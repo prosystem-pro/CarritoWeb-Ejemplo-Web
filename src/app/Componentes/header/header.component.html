@@ -168,6 +168,13 @@
                     </div>
                 </li>
 
+                <li class="nav-item mobile-config-container">
+                    <a *ngIf="esSuperAdmin" class="nav-link" (click)="navegar('/configuracion/roles')"
+                        [ngClass]="estaRutaActiva('/configuracion/roles') ? 'active-route' : ''"
+                        [ngStyle]="{'color': Datos?.ColorTextoMenu || '#000000'}">
+                        <i class="bi bi-gear me-1"></i> Configuración
+                    </a>
+                </li>
                 <li class="nav-item">
                     <!-- Botón para cerrar sesión -->
                     <a *ngIf="Permiso.TienePermiso('', '')" class="nav-link mobile-logout-container"
@@ -269,6 +276,12 @@
                     'bi-pencil-square': !modoEdicion,
                     'text-danger': modoEdicion
                 }" [style.color]="modoEdicion ? '#ffffff' : '#000000'"></i>
+            </button>
+
+            <button *ngIf="esSuperAdmin" class="btn btn-sm btn-light me-2 btn-edit"
+                title="Configuración de roles" aria-label="Configuración de roles"
+                (click)="navegar('/configuracion/roles')">
+                <i class="bi bi-gear text-dark"></i>
             </button>
 
             <!-- Botón para cerrar sesión -->

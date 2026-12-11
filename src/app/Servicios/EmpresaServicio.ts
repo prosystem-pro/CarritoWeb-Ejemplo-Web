@@ -25,7 +25,8 @@ export class EmpresaServicio {
   }
 
   Editar(Datos: any): Observable<any> {
-    return this.http.put(`${this.Url}/editar/${Datos.CodigoEmpresa}`, Datos);
+    const { CodigoEmpresa, ...DatosEmpresa } = Datos;
+    return this.http.put(`${this.Url}/editar/${CodigoEmpresa}`, DatosEmpresa);
   }
 
   Eliminar(Codigo: number): Observable<any> {

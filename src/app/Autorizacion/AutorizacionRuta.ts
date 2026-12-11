@@ -28,3 +28,21 @@ canActivate(
 }
 
 }
+
+@Injectable({
+  providedIn: 'root'
+})
+export class SuperAdminGuard implements CanActivate {
+  constructor(private loginServicio: LoginServicio, private router: Router) {}
+
+  canActivate(): boolean {
+    const tokenValido = this.loginServicio.ValidarToken();
+    const usuario = this.loginServicio.ObtenerUsuario();
+    if (tokenValido && usuario?.SuperAdmin === 1) {
+      return true;
+    }
+
+    this.router.navigate([tokenValido ? '/nosotros' : '/login']);
+    return false;
+  }
+}

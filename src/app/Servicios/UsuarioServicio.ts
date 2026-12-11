@@ -24,7 +24,8 @@ export class UsuarioServicio {
   }
 
   Editar(Datos: any): Observable<any> {
-    return this.http.put(`${this.Url}/editar/${Datos.CodigoUsuario}`, Datos);
+    const { CodigoUsuario, ...DatosUsuario } = Datos;
+    return this.http.put(`${this.Url}/editar/${CodigoUsuario}`, DatosUsuario);
   }
 
   Eliminar(Codigo: number): Observable<any> {

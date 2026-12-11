@@ -204,6 +204,10 @@
   .mobile-logout-container {
     display: none !important;
   }
+
+  .mobile-config-container {
+    display: none !important;
+  }
 }
 
 @media (max-width: 768px) {

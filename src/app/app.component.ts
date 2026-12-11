@@ -120,6 +120,7 @@ export class AppComponent implements OnInit {
 
   cerrarSesion(): void {
     localStorage.removeItem('authToken');
+    this.loginServicio.EliminarUsuario();
     localStorage.removeItem('colorClasificacion');
     localStorage.removeItem('colorClasificacionTexto');
     this.router.navigate(['/login']);
@@ -182,6 +183,9 @@ export class AppComponent implements OnInit {
   }
   esProductos(): boolean {
     return this.router.url.startsWith('/productos');
+  }
+  esConfiguracion(): boolean {
+    return this.router.url.startsWith('/configuracion');
   }
   esContacto(): boolean {
     return this.router.url === '/contacto';

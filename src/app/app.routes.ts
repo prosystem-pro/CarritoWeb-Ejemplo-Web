@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { AutorizacionRuta } from './Autorizacion/AutorizacionRuta';
+import { AutorizacionRuta, SuperAdminGuard } from './Autorizacion/AutorizacionRuta';
 import { LoginComponent } from '../app/Paginas/Autorizacion/login/login.component';
 import { NosotrosComponent } from './Paginas/Inicio/nosotros/nosotros.component';
 import { MenuCategoriaComponent } from './Paginas/Inicio/menu/menuCategoria.component';
@@ -14,6 +14,7 @@ import { ReporteTiempoPaginaComponent } from './Paginas/Inicio/reporte-tiempo-pa
 import { PagoComponent } from './Paginas/Inicio/pago/pago.component';
 import { LoginGuard } from './Servicios/loginGuard';
 import { SpinnerGlobalComponent } from './Componentes/spinner-global/spinner-global.component';
+import { RolesConfiguracionComponent } from './Paginas/Inicio/configuracion-roles/configuracion-roles.component';
 
 export const routes: Routes = [
   { path: '', redirectTo: '/nosotros', pathMatch: 'full' },
@@ -35,6 +36,8 @@ export const routes: Routes = [
   { path: 'reporte-red-social', component: ReporteRedSocialComponent, canActivate: [AutorizacionRuta] },
   { path: 'reporte-tiempo-pagina', component: ReporteTiempoPaginaComponent, canActivate: [AutorizacionRuta] },
   { path: 'pago', component: PagoComponent, canActivate: [AutorizacionRuta] },
+  { path: 'configuracion', redirectTo: 'configuracion/roles', pathMatch: 'full' },
+  { path: 'configuracion/roles', component: RolesConfiguracionComponent, canActivate: [SuperAdminGuard] },
 
   { path: '**', redirectTo: 'nosotros' },
 ];

@@ -1,0 +1,333 @@
+<main class="roles-page">
+  <section class="page-heading">
+    <div>
+      <div class="eyebrow"><i class="bi bi-gear"></i> Administración</div>
+      <h1>Configuración</h1>
+      <p>Administra perfiles de acceso, empresas y usuarios desde un solo lugar.</p>
+    </div>
+    <button *ngIf="SeccionActiva === 'roles'" class="btn btn-primary new-role-button" type="button" (click)="abrirNuevoRol()">
+      <i class="bi bi-plus-lg me-2"></i>Nuevo rol
+    </button>
+    <button *ngIf="SeccionActiva === 'empresas'" class="btn btn-primary new-role-button" type="button" (click)="abrirNuevaEmpresa()">
+      <i class="bi bi-plus-lg me-2"></i>Nueva empresa
+    </button>
+    <button *ngIf="SeccionActiva === 'usuarios'" class="btn btn-primary new-role-button" type="button" (click)="abrirNuevoUsuario()">
+      <i class="bi bi-plus-lg me-2"></i>Nuevo usuario
+    </button>
+  </section>
+
+  <nav class="config-tabs" aria-label="Secciones de configuración">
+    <button type="button" [class.active]="SeccionActiva === 'roles'" (click)="cambiarSeccion('roles')">
+      <i class="bi bi-shield-lock"></i><span>Roles</span>
+    </button>
+    <button type="button" [class.active]="SeccionActiva === 'empresas'" (click)="cambiarSeccion('empresas')">
+      <i class="bi bi-buildings"></i><span>Empresas</span>
+    </button>
+    <button type="button" [class.active]="SeccionActiva === 'usuarios'" (click)="cambiarSeccion('usuarios')">
+      <i class="bi bi-people"></i><span>Usuarios</span>
+    </button>
+  </nav>
+
+  <section class="roles-card listing-card" *ngIf="SeccionActiva === 'roles'">
+    <div class="card-heading">
+      <div>
+        <h2>Roles del sistema</h2>
+        <p>Administra perfiles y sus paquetes de acceso.</p>
+      </div>
+      <span class="role-count">{{ Roles.length }}</span>
+    </div>
+
+    <div *ngIf="Cargando" class="empty-state">
+      <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+      <span>Cargando roles...</span>
+    </div>
+    <div *ngIf="!Cargando && MensajeError && Roles.length === 0" class="list-error" role="alert">
+      <i class="bi bi-exclamation-circle"></i>
+      <span>{{ MensajeError }}</span>
+      <button type="button" class="btn btn-sm btn-outline-primary ms-auto" (click)="cargarRoles()">Reintentar</button>
+    </div>
+    <div *ngIf="!Cargando && Roles.length === 0 && !MensajeError" class="empty-state">
+      <i class="bi bi-person-gear"></i><span>Aún no hay roles configurados.</span>
+    </div>
+
+    <div class="role-list" *ngIf="!Cargando && Roles.length > 0">
+      <div class="role-row" *ngFor="let rol of RolesVisibles">
+        <span class="role-icon"><i class="bi bi-person-badge"></i></span>
+        <span class="role-info">
+          <strong>{{ rol.NombreRol }}</strong>
+          <small>Rol #{{ rol.CodigoRol }}</small>
+        </span>
+        <span class="status-badge" [class.inactive]="rol.Estatus !== 1">
+          {{ rol.Estatus === 1 ? 'Activo' : 'Inactivo' }}
+        </span>
+        <button type="button" class="btn btn-sm btn-light action-button" [attr.aria-label]="'Editar rol ' + rol.NombreRol"
+          title="Editar rol" (click)="editarRol(rol)"><i class="bi bi-pencil"></i></button>
+        <button type="button" class="btn btn-sm btn-light action-button delete-action" [attr.aria-label]="'Eliminar rol ' + rol.NombreRol"
+          title="Eliminar rol" [disabled]="EliminandoRol !== null" (click)="eliminarRol(rol)">
+          <span *ngIf="EliminandoRol === rol.CodigoRol" class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+          <i *ngIf="EliminandoRol !== rol.CodigoRol" class="bi bi-trash3"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="pagination-bar" *ngIf="Roles.length > 0">
+      <span>Mostrando {{ RolesVisibles.length }} de {{ Roles.length }} · página {{ PaginaRoles }} de {{ TotalPaginasRoles }}</span>
+      <div class="pagination-controls">
+        <button type="button" class="page-button" aria-label="Página anterior" [disabled]="PaginaRoles === 1"
+          (click)="cambiarPagina('roles', -1)"><i class="bi bi-chevron-left"></i></button>
+        <button type="button" class="page-button" aria-label="Página siguiente" [disabled]="PaginaRoles === TotalPaginasRoles"
+          (click)="cambiarPagina('roles', 1)"><i class="bi bi-chevron-right"></i></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="roles-card listing-card" *ngIf="SeccionActiva === 'empresas'">
+    <div class="card-heading">
+      <div>
+        <h2>Empresas registradas</h2>
+        <p>Empresas disponibles para asociar a los usuarios.</p>
+      </div>
+      <span class="role-count">{{ Empresas.length }}</span>
+    </div>
+
+    <div *ngIf="CargandoEmpresas" class="empty-state">
+      <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+      <span>Cargando empresas...</span>
+    </div>
+    <div *ngIf="!CargandoEmpresas && MensajeErrorEmpresa && Empresas.length === 0" class="list-error" role="alert">
+      <i class="bi bi-exclamation-circle"></i>
+      <span>{{ MensajeErrorEmpresa }}</span>
+      <button type="button" class="btn btn-sm btn-outline-primary ms-auto" (click)="cargarEmpresas()">Reintentar</button>
+    </div>
+    <div *ngIf="!CargandoEmpresas && Empresas.length === 0 && !MensajeErrorEmpresa" class="empty-state">
+      <i class="bi bi-buildings"></i><span>Aún no hay empresas registradas.</span>
+    </div>
+
+    <div class="table-responsive entity-table-wrap" *ngIf="!CargandoEmpresas && Empresas.length > 0">
+      <table class="table entity-table align-middle mb-0">
+        <thead>
+          <tr><th>Empresa</th><th>Contacto</th><th>Estado</th><th class="text-end">Acciones</th></tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let empresa of EmpresasVisibles">
+            <td><strong>{{ empresa.NombreEmpresa }}</strong><small>{{ empresa.Direccion || 'Sin dirección' }}</small></td>
+            <td>{{ empresa.Celular || '—' }}</td>
+            <td><span class="status-badge" [class.inactive]="empresa.Estatus !== 1">{{ empresa.Estatus === 1 ? 'Activa' : 'Inactiva' }}</span></td>
+            <td class="text-end text-nowrap">
+              <button type="button" class="btn btn-sm btn-light action-button" title="Editar empresa"
+                (click)="editarEmpresa(empresa)"><i class="bi bi-pencil"></i></button>
+              <button type="button" class="btn btn-sm btn-light action-button delete-action" title="Eliminar empresa"
+                (click)="eliminarEmpresa(empresa)"><i class="bi bi-trash3"></i></button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pagination-bar" *ngIf="Empresas.length > 0">
+      <span>Mostrando {{ EmpresasVisibles.length }} de {{ Empresas.length }} · página {{ PaginaEmpresas }} de {{ TotalPaginasEmpresas }}</span>
+      <div class="pagination-controls">
+        <button type="button" class="page-button" aria-label="Página anterior" [disabled]="PaginaEmpresas === 1"
+          (click)="cambiarPagina('empresas', -1)"><i class="bi bi-chevron-left"></i></button>
+        <button type="button" class="page-button" aria-label="Página siguiente" [disabled]="PaginaEmpresas === TotalPaginasEmpresas"
+          (click)="cambiarPagina('empresas', 1)"><i class="bi bi-chevron-right"></i></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="roles-card listing-card" *ngIf="SeccionActiva === 'usuarios'">
+    <div class="card-heading">
+      <div>
+        <h2>Usuarios registrados</h2>
+        <p>Gestiona sus empresas, roles y estado de acceso.</p>
+      </div>
+      <span class="role-count">{{ Usuarios.length }}</span>
+    </div>
+
+    <div *ngIf="CargandoUsuarios" class="empty-state">
+      <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+      <span>Cargando usuarios...</span>
+    </div>
+    <div *ngIf="!CargandoUsuarios && MensajeErrorUsuario && Usuarios.length === 0" class="list-error" role="alert">
+      <i class="bi bi-exclamation-circle"></i>
+      <span>{{ MensajeErrorUsuario }}</span>
+      <button type="button" class="btn btn-sm btn-outline-primary ms-auto" (click)="cargarUsuarios()">Reintentar</button>
+    </div>
+    <div *ngIf="!CargandoUsuarios && Usuarios.length === 0 && !MensajeErrorUsuario" class="empty-state">
+      <i class="bi bi-people"></i><span>Aún no hay usuarios registrados.</span>
+    </div>
+
+    <div class="table-responsive entity-table-wrap" *ngIf="!CargandoUsuarios && Usuarios.length > 0">
+      <table class="table entity-table align-middle mb-0">
+        <thead>
+          <tr><th>Usuario</th><th>Empresa</th><th>Rol</th><th>Estado</th><th class="text-end">Acciones</th></tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let usuario of UsuariosVisibles">
+            <td><strong>{{ usuario.NombreUsuario }}</strong><small>Usuario #{{ usuario.CodigoUsuario }}</small></td>
+            <td>{{ nombreEmpresa(usuario.CodigoEmpresa) }}</td>
+            <td>{{ nombreRol(usuario.CodigoRol) }}</td>
+            <td><span class="status-badge" [class.inactive]="usuario.Estatus !== 1">{{ usuario.Estatus === 1 ? 'Activo' : 'Inactivo' }}</span></td>
+            <td class="text-end text-nowrap">
+              <button type="button" class="btn btn-sm btn-light action-button" title="Editar usuario"
+                (click)="editarUsuario(usuario)"><i class="bi bi-pencil"></i></button>
+              <button type="button" class="btn btn-sm btn-light action-button delete-action" title="Eliminar usuario"
+                (click)="eliminarUsuario(usuario)"><i class="bi bi-trash3"></i></button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pagination-bar" *ngIf="Usuarios.length > 0">
+      <span>Mostrando {{ UsuariosVisibles.length }} de {{ Usuarios.length }} · página {{ PaginaUsuarios }} de {{ TotalPaginasUsuarios }}</span>
+      <div class="pagination-controls">
+        <button type="button" class="page-button" aria-label="Página anterior" [disabled]="PaginaUsuarios === 1"
+          (click)="cambiarPagina('usuarios', -1)"><i class="bi bi-chevron-left"></i></button>
+        <button type="button" class="page-button" aria-label="Página siguiente" [disabled]="PaginaUsuarios === TotalPaginasUsuarios"
+          (click)="cambiarPagina('usuarios', 1)"><i class="bi bi-chevron-right"></i></button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div *ngIf="ModalAbierto === 'roles'" class="config-modal-backdrop" (click)="cerrarModalDesdeFondo($event)" role="presentation">
+  <section class="config-modal" role="dialog" aria-modal="true" aria-labelledby="rol-modal-title">
+    <header class="modal-heading">
+      <div class="heading-icon"><i class="bi" [ngClass]="RolSeleccionado ? 'bi-pencil-square' : 'bi-person-plus'"></i></div>
+      <div>
+        <h2 id="rol-modal-title">{{ RolSeleccionado ? 'Editar rol' : 'Crear un rol' }}</h2>
+        <p>{{ RolSeleccionado ? 'Actualiza los datos del perfil seleccionado.' : 'Define nombre, estado y paquetes de acceso.' }}</p>
+      </div>
+      <button type="button" class="modal-close" aria-label="Cerrar" [disabled]="Guardando" (click)="cerrarModal()"><i class="bi bi-x-lg"></i></button>
+    </header>
+    <div *ngIf="MensajeError" class="form-error" role="alert"><i class="bi bi-exclamation-circle-fill"></i>{{ MensajeError }}</div>
+    <form (ngSubmit)="guardar()" #rolForm="ngForm" class="modal-form">
+      <div class="mb-3">
+        <label for="nombreRol" class="form-label">Nombre del rol <span class="required">*</span></label>
+        <input id="nombreRol" name="nombreRol" class="form-control" type="text"
+          [(ngModel)]="NombreRol" maxlength="80" placeholder="Ej. Supervisor de ventas" required>
+      </div>
+      <div class="mb-3">
+        <label for="estatusRol" class="form-label">Estado</label>
+        <select id="estatusRol" name="estatusRol" class="form-select" [(ngModel)]="Estatus">
+          <option [ngValue]="1">Activo</option><option [ngValue]="2">Inactivo</option>
+        </select>
+      </div>
+      <div *ngIf="RolSeleccionado" class="permission-replacement">
+        <label class="replacement-toggle">
+          <input type="checkbox" name="modificarPermisos" [(ngModel)]="ModificarPermisos" (ngModelChange)="NombresRecurso = []">
+          <span><strong>Reemplazar paquetes de permisos</strong><small>Solo actívalo para sustituir los accesos actuales.</small></span>
+        </label>
+      </div>
+      <div class="packages-section" *ngIf="!RolSeleccionado || ModificarPermisos">
+        <div class="packages-heading">
+          <div><label class="form-label mb-1">Paquetes de permisos <span class="required">*</span></label><p>Elige uno o ambos paquetes.</p></div>
+          <span class="selected-count">{{ NombresRecurso.length }} seleccionados</span>
+        </div>
+        <div class="package-grid">
+          <label class="package-option" *ngFor="let paquete of Paquetes" [class.checked]="tienePaquete(paquete.nombre)">
+            <input type="checkbox" [checked]="tienePaquete(paquete.nombre)"
+              (change)="cambiarPaquete(paquete.nombre, $any($event.target).checked)">
+            <span class="package-check"><i class="bi bi-check"></i></span>
+            <span class="package-copy"><strong>{{ paquete.nombre }}</strong><small>{{ paquete.descripcion }}</small></span>
+          </label>
+        </div>
+      </div>
+      <div *ngIf="RolSeleccionado && !ModificarPermisos" class="preserve-note">
+        <i class="bi bi-info-circle-fill"></i>
+        <span>Los permisos actuales se conservarán. Para cambiarlos, selecciona todos los paquetes que debe mantener el rol.</span>
+      </div>
+      <footer class="modal-actions">
+        <button class="btn btn-outline-secondary" type="button" [disabled]="Guardando" (click)="cerrarModal()">Cancelar</button>
+        <button class="btn btn-primary save-button" type="submit" [disabled]="Guardando || !rolForm.valid">
+          <span *ngIf="Guardando" class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+          <i *ngIf="!Guardando" class="bi bi-check2 me-2"></i>
+          {{ Guardando ? 'Guardando...' : (RolSeleccionado ? 'Guardar cambios' : 'Crear rol') }}
+        </button>
+      </footer>
+    </form>
+  </section>
+</div>
+
+<div *ngIf="ModalAbierto === 'empresas'" class="config-modal-backdrop" (click)="cerrarModalDesdeFondo($event)" role="presentation">
+  <section class="config-modal" role="dialog" aria-modal="true" aria-labelledby="empresa-modal-title">
+    <header class="modal-heading">
+      <div class="heading-icon"><i class="bi" [ngClass]="EmpresaSeleccionada ? 'bi-pencil-square' : 'bi-building-add'"></i></div>
+      <div><h2 id="empresa-modal-title">{{ EmpresaSeleccionada ? 'Editar empresa' : 'Crear empresa' }}</h2><p>Completa la información de la empresa.</p></div>
+      <button type="button" class="modal-close" aria-label="Cerrar" [disabled]="GuardandoEmpresa" (click)="cerrarModal()"><i class="bi bi-x-lg"></i></button>
+    </header>
+    <div *ngIf="MensajeErrorEmpresa" class="form-error" role="alert"><i class="bi bi-exclamation-circle-fill"></i>{{ MensajeErrorEmpresa }}</div>
+    <form (ngSubmit)="guardarEmpresa()" #empresaForm="ngForm" class="modal-form">
+      <div class="mb-3"><label for="empresaNombre" class="form-label">Nombre de la empresa <span class="required">*</span></label>
+        <input id="empresaNombre" name="empresaNombre" class="form-control" type="text" [(ngModel)]="FormularioEmpresa.NombreEmpresa" maxlength="120" required></div>
+      <div class="mb-3"><label for="empresaDireccion" class="form-label">Dirección</label>
+        <input id="empresaDireccion" name="empresaDireccion" class="form-control" type="text" [(ngModel)]="FormularioEmpresa.Direccion" maxlength="250"></div>
+      <div class="mb-3"><label for="empresaEslogan" class="form-label">Eslogan o descripción</label>
+        <input id="empresaEslogan" name="empresaEslogan" class="form-control" type="text" [(ngModel)]="FormularioEmpresa.Eslogan" maxlength="180"></div>
+      <div class="mb-3"><label for="empresaCelular" class="form-label">Celular de contacto</label>
+        <input id="empresaCelular" name="empresaCelular" class="form-control" type="tel" [(ngModel)]="FormularioEmpresa.Celular" maxlength="40"></div>
+      <div class="mb-3"><label for="empresaEstatus" class="form-label">Estado</label>
+        <select id="empresaEstatus" name="empresaEstatus" class="form-select" [(ngModel)]="FormularioEmpresa.Estatus">
+          <option [ngValue]="1">Activa</option><option [ngValue]="2">Inactiva</option>
+        </select></div>
+      <footer class="modal-actions">
+        <button class="btn btn-outline-secondary" type="button" [disabled]="GuardandoEmpresa" (click)="cerrarModal()">Cancelar</button>
+        <button class="btn btn-primary save-button" type="submit" [disabled]="GuardandoEmpresa || !empresaForm.valid">
+          <span *ngIf="GuardandoEmpresa" class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+          <i *ngIf="!GuardandoEmpresa" class="bi bi-check2 me-2"></i>
+          {{ GuardandoEmpresa ? 'Guardando...' : (EmpresaSeleccionada ? 'Guardar cambios' : 'Crear empresa') }}
+        </button>
+      </footer>
+    </form>
+  </section>
+</div>
+
+<div *ngIf="ModalAbierto === 'usuarios'" class="config-modal-backdrop" (click)="cerrarModalDesdeFondo($event)" role="presentation">
+  <section class="config-modal" role="dialog" aria-modal="true" aria-labelledby="usuario-modal-title">
+    <header class="modal-heading">
+      <div class="heading-icon"><i class="bi" [ngClass]="UsuarioSeleccionado ? 'bi-person-gear' : 'bi-person-add'"></i></div>
+      <div><h2 id="usuario-modal-title">{{ UsuarioSeleccionado ? 'Editar usuario' : 'Crear usuario' }}</h2><p>Configura sus datos y asignaciones.</p></div>
+      <button type="button" class="modal-close" aria-label="Cerrar" [disabled]="GuardandoUsuario" (click)="cerrarModal()"><i class="bi bi-x-lg"></i></button>
+    </header>
+    <div *ngIf="MensajeErrorUsuario" class="form-error" role="alert"><i class="bi bi-exclamation-circle-fill"></i>{{ MensajeErrorUsuario }}</div>
+    <form (ngSubmit)="guardarUsuario()" #usuarioForm="ngForm" class="modal-form">
+      <div class="mb-3"><label for="usuarioNombre" class="form-label">Nombre de usuario <span class="required">*</span></label>
+        <input id="usuarioNombre" name="usuarioNombre" class="form-control" type="text" [(ngModel)]="FormularioUsuario.NombreUsuario" maxlength="80" autocomplete="username" required></div>
+      <div class="mb-3"><label for="usuarioClave" class="form-label">
+          {{ UsuarioSeleccionado ? 'Nueva contraseña (opcional)' : 'Contraseña' }}<span *ngIf="!UsuarioSeleccionado" class="required"> *</span>
+        </label>
+        <input id="usuarioClave" name="usuarioClave" class="form-control" type="password" [(ngModel)]="ClaveUsuario"
+          [required]="!UsuarioSeleccionado" autocomplete="new-password">
+        <small *ngIf="UsuarioSeleccionado" class="field-help">Déjala vacía para conservar la contraseña actual.</small></div>
+      <div class="mb-3"><label for="usuarioEmpresa" class="form-label">Empresa</label>
+        <select id="usuarioEmpresa" name="usuarioEmpresa" class="form-select" [(ngModel)]="FormularioUsuario.CodigoEmpresa">
+          <option [ngValue]="null">Sin empresa</option>
+          <option *ngFor="let empresa of EmpresasUsuario" [ngValue]="empresa.CodigoEmpresa">
+            {{ empresa.NombreEmpresa }}{{ empresa.Estatus === 1 ? '' : ' (Inactiva)' }}
+          </option>
+        </select></div>
+      <div class="mb-3"><label for="usuarioRol" class="form-label">Rol</label>
+        <select id="usuarioRol" name="usuarioRol" class="form-select" [(ngModel)]="FormularioUsuario.CodigoRol">
+          <option [ngValue]="null">Sin rol</option>
+          <option *ngFor="let rol of RolesUsuario" [ngValue]="rol.CodigoRol">
+            {{ rol.NombreRol }}{{ rol.Estatus === 1 ? '' : ' (Inactivo)' }}
+          </option>
+        </select></div>
+      <div class="mb-3"><label for="usuarioEstatus" class="form-label">Estado</label>
+        <select id="usuarioEstatus" name="usuarioEstatus" class="form-select" [(ngModel)]="FormularioUsuario.Estatus">
+          <option [ngValue]="1">Activo</option><option [ngValue]="2">Inactivo</option>
+        </select></div>
+      <footer class="modal-actions">
+        <button class="btn btn-outline-secondary" type="button" [disabled]="GuardandoUsuario" (click)="cerrarModal()">Cancelar</button>
+        <button class="btn btn-primary save-button" type="submit" [disabled]="GuardandoUsuario || !usuarioForm.valid">
+          <span *ngIf="GuardandoUsuario" class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+          <i *ngIf="!GuardandoUsuario" class="bi bi-check2 me-2"></i>
+          {{ GuardandoUsuario ? 'Guardando...' : (UsuarioSeleccionado ? 'Guardar cambios' : 'Crear usuario') }}
+        </button>
+      </footer>
+    </form>
+  </section>
+</div>
+
+<app-spinner-global [visible]="Guardando || GuardandoEmpresa || GuardandoUsuario"></app-spinner-global>

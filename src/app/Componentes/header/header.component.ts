@@ -17,6 +17,7 @@ import { CarritoEstadoService } from '../../Servicios/CarritoEstadoServicio';
 import { EmpresaServicio } from '../../Servicios/EmpresaServicio'; // Importar el servicio
 import { MenuPortadaServicio } from '../../Servicios/MenuPortadaServicio';
 import { SpinnerGlobalComponent } from '../spinner-global/spinner-global.component';
+import { LoginServicio } from '../../Servicios/LoginServicio';
 
 @Component({
   selector: 'app-header',
@@ -60,8 +61,14 @@ export class HeaderComponent implements OnInit, OnDestroy {
     private carritoEstadoService: CarritoEstadoService,
     private ReporteRedSocialServicio: ReporteRedSocialServicio,
     private menuPortadaServicio: MenuPortadaServicio,
-    private EmpresaServicio: EmpresaServicio
+    private EmpresaServicio: EmpresaServicio,
+    private loginServicio: LoginServicio
   ) { }
+
+  get esSuperAdmin(): boolean {
+    return this.loginServicio.ValidarToken() &&
+      this.loginServicio.ObtenerUsuario()?.SuperAdmin === 1;
+  }
 
   ngOnInit(): void {
     this.obtenerCodigoEmpresa().then(() => {
@@ -775,6 +782,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   cerrarSesion() {
     localStorage.removeItem('authToken');
+    this.loginServicio.EliminarUsuario();
     localStorage.removeItem('colorClasificacion');
     localStorage.removeItem('colorClasificacionTexto');
     this.router.navigate(['/login']);
