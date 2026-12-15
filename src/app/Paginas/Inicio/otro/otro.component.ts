@@ -188,13 +188,12 @@ export class OtroComponent {
 
   //CODIGO DE OTRO
 
-  ngAfterViewChecked(): void {
-    this.Otro.forEach((item, index) => {
-      if (this.MostrarListado[index]) {
-        const editor = document.getElementById(`editor-${index}`);
-        if (editor && editor.innerHTML.trim() === '') {
-          editor.innerHTML = item.Descripcion || '';
-        }
+  IniciarEdicion(index: number): void {
+    this.MostrarListado[index] = true;
+    setTimeout(() => {
+      const editor = document.getElementById(`editor-${index}`);
+      if (editor) {
+        editor.innerHTML = this.Otro[index].Descripcion || '';
       }
     });
   }
@@ -328,6 +327,117 @@ export class OtroComponent {
   CambiarTamanoTexto(event: Event): void {
     const valor = (event.target as HTMLSelectElement).value;
     this.FormatoTexto('fontSize', valor);
+  }
+
+  PrepararEditor(event: Event): void {
+    const editor = event.currentTarget as HTMLElement;
+    editor.style.color = '#212529';
+    editor.style.fontWeight = 'normal';
+    editor.style.fontStyle = 'normal';
+
+    if (editor.innerHTML.trim() === '' || editor.innerHTML === '<br>') {
+      document.execCommand('removeFormat');
+      document.execCommand('fontSize', false, '3');
+      document.execCommand('foreColor', false, '#212529');
+      document.execCommand('backColor', false, 'transparent');
+    }
+  }
+
+  PegarTexto(event: ClipboardEvent): void {
+    event.preventDefault();
+
+    const html = event.clipboardData?.getData('text/html') || '';
+    if (!html.trim()) {
+      const text = event.clipboardData?.getData('text/plain') || '';
+      document.execCommand('insertText', false, text);
+      return;
+    }
+
+    const plantilla = document.createElement('template');
+    plantilla.innerHTML = html;
+    this.SanitizarContenidoPegado(plantilla.content);
+    document.execCommand('insertHTML', false, plantilla.innerHTML);
+  }
+
+  private SanitizarContenidoPegado(contenido: DocumentFragment): void {
+    const elementosPermitidos = new Set([
+      'B', 'STRONG', 'I', 'EM', 'U', 'FONT', 'SPAN', 'P', 'DIV', 'BR',
+      'UL', 'OL', 'LI', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'A'
+    ]);
+    const propiedadesPermitidas = new Set([
+      'font-weight', 'font-style', 'text-decoration', 'font-size', 'color',
+      'background-color', 'text-align'
+    ]);
+
+    contenido.querySelectorAll('*').forEach((elemento) => {
+      const htmlElement = elemento as HTMLElement;
+      const etiqueta = htmlElement.tagName;
+
+      if (etiqueta === 'SCRIPT' || etiqueta === 'STYLE') {
+        htmlElement.remove();
+        return;
+      }
+
+      if (!elementosPermitidos.has(etiqueta)) {
+        htmlElement.replaceWith(...Array.from(htmlElement.childNodes));
+        return;
+      }
+
+      Array.from(htmlElement.attributes).forEach((atributo) => {
+        if (atributo.name === 'style') {
+          const estilos = Array.from(htmlElement.style)
+            .filter((propiedad) => propiedadesPermitidas.has(propiedad))
+            .map((propiedad) => `${propiedad}: ${htmlElement.style.getPropertyValue(propiedad)};`)
+            .join(' ');
+
+          if (estilos) {
+            htmlElement.setAttribute('style', estilos);
+          } else {
+            htmlElement.removeAttribute('style');
+          }
+        } else if (atributo.name === 'href' && etiqueta === 'A') {
+          const href = atributo.value.trim();
+          if (!/^https?:\/\//i.test(href) && !/^mailto:/i.test(href) && !href.startsWith('#')) {
+            htmlElement.removeAttribute('href');
+          }
+        } else if (atributo.name !== 'target' && atributo.name !== 'title') {
+          htmlElement.removeAttribute(atributo.name);
+        }
+      });
+    });
+  }
+
+  LimpiarFormatoTexto(index: number | null): void {
+    const editor = index !== null
+      ? document.getElementById(`editor-${index}`)
+      : document.getElementById('editor-nuevo');
+
+    if (!editor) {
+      return;
+    }
+
+    const etiquetas = 'b,strong,i,em,u,font,span,a';
+    editor.querySelectorAll(etiquetas).forEach((elemento) => {
+      elemento.replaceWith(...Array.from(elemento.childNodes));
+    });
+
+    editor.querySelectorAll('*').forEach((elemento) => {
+      const htmlElement = elemento as HTMLElement;
+      htmlElement.removeAttribute('style');
+      htmlElement.removeAttribute('class');
+    });
+
+    editor.style.color = '#212529';
+    editor.style.fontWeight = 'normal';
+    editor.style.fontStyle = 'normal';
+
+    editor.focus();
+    const rango = document.createRange();
+    rango.selectNodeContents(editor);
+    rango.collapse(false);
+    const seleccion = window.getSelection();
+    seleccion?.removeAllRanges();
+    seleccion?.addRange(rango);
   }
 
   ActualizarImagenOtro(event: any, index: number | null, permiso: string | null = null): void {
