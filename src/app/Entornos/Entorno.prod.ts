@@ -4,4 +4,4 @@ export const Entorno = {
   // ApiUrl: 'https://localhost:7121/api/',
   // ApiUrl: 'https://carritoweb-promesadios-api-production.up.railway.app/api/',
   NombreEmpresa: 'Ejemplo'
-};
+}; 
