@@ -4,13 +4,21 @@ This project was generated using [Angular CLI](https://github.com/angular/angula
 
 ## Development server
 
-To start a local development server, run:
+Before starting the development server, create and trust a local HTTPS certificate:
 
 ```bash
-ng serve
+New-Item -ItemType Directory -Force .dev-certs
+dotnet dev-certs https --trust
+dotnet dev-certs https --export-path .dev-certs/localhost.pem --format Pem --no-password
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Then start the server:
+
+```bash
+npm start
+```
+
+Open `https://localhost:4200/`. The certificate files are local development credentials and are excluded from Git.
 
 ## Code scaffolding
 

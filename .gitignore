@@ -5,6 +5,7 @@
 /tmp
 /out-tsc
 /bazel-out
+/.dev-certs
 
 # Node
 /node_modules

@@ -155,10 +155,12 @@ export class AppComponent implements OnInit {
     };
 
     const blob = new Blob([JSON.stringify(datos)], { type: 'application/json' });
-    const exito = navigator.sendBeacon(
-      Entorno.ApiUrl + 'reportetiempopagina/editar',
-      blob
-    );
+    void fetch(Entorno.ApiUrl + 'reportetiempopagina/editar', {
+      method: 'POST',
+      body: blob,
+      credentials: 'include',
+      keepalive: true
+    }).catch(error => console.error('Error registrando salida de página:', error));
 
   }
 

@@ -16,7 +16,7 @@ export class LoginServicio {
     const url = `${this.Url}login`;
 
     return new Observable(observer => {
-      this.http.post<any>(url, Datos).subscribe({
+      this.http.post<any>(url, Datos, { withCredentials: true }).subscribe({
         next: (Respuesta: any) => {
           if (Respuesta?.data?.usuario) {
             this.GuardarUsuario(Respuesta.data.usuario);
@@ -32,7 +32,7 @@ export class LoginServicio {
   }
 
   Logout(): Observable<any> {
-    return this.http.post(`${this.Url}login/logout`, null);
+    return this.http.post(`${this.Url}login/logout`, {}, { withCredentials: true });
   }
 
   GuardarUsuario(usuario: any): void {
