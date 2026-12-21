@@ -6,7 +6,7 @@ import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { Entorno } from '../../Entornos/Entorno';
 import { ServicioCompartido } from '../../Servicios/ServicioCompartido';
-import { Subscription } from 'rxjs';
+import { finalize, Subscription } from 'rxjs';
 import { CarritoComponent } from '../carrito/carrito.component';
 import { RedSocialServicio } from '../../Servicios/RedSocialServicio';
 import { AlertaServicio } from '../../Servicios/Alerta-Servicio';
@@ -66,8 +66,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   ) { }
 
   get esSuperAdmin(): boolean {
-    return this.loginServicio.ValidarToken() &&
-      this.loginServicio.ObtenerUsuario()?.SuperAdmin === 1;
+    return this.loginServicio.ObtenerUsuario()?.SuperAdmin === 1;
   }
 
   ngOnInit(): void {
@@ -780,11 +779,22 @@ export class HeaderComponent implements OnInit, OnDestroy {
       window.innerWidth <= 820;
   }
 
-  cerrarSesion() {
-    localStorage.removeItem('authToken');
-    this.loginServicio.EliminarUsuario();
-    localStorage.removeItem('colorClasificacion');
-    localStorage.removeItem('colorClasificacionTexto');
-    this.router.navigate(['/login']);
+  cerrarSesion(): void {
+    this.loginServicio.Logout().pipe(
+      finalize(() => {
+        this.loginServicio.EliminarUsuario();
+        localStorage.removeItem('colorClasificacion');
+        localStorage.removeItem('colorClasificacionTexto');
+        this.router.navigate(['/login']);
+      })
+    ).subscribe({
+      error: (error) => {
+        if (error.status !== 401) {
+          this.AlertaServicio.MostrarError({
+            error: { message: 'No se pudo cerrar la sesión en el servidor.' }
+          });
+        }
+      }
+    });
   }
 }

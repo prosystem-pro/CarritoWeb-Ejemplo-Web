@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Entorno } from '../Entornos/Entorno';
 
@@ -11,36 +11,28 @@ export class FooterServicio {
 
   constructor(private http: HttpClient) { }
 
-  private obtenerHeaders(): HttpHeaders {
-    const token = localStorage.getItem('token');
-    return new HttpHeaders({
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${token}`
-    });
-  }
-
   Listado(): Observable<any> {
-    return this.http.get(`${this.Url}/listado`, { headers: this.obtenerHeaders() });
+    return this.http.get(`${this.Url}/listado`);
   }
 
   Crear(Datos: any): Observable<any> {
-    return this.http.post(`${this.Url}/crear`, Datos, { headers: this.obtenerHeaders() });
+    return this.http.post(`${this.Url}/crear`, Datos);
   }
 
   ObtenerPorCodigo(Codigo: number): Observable<any> {
-    return this.http.get(`${this.Url}/${Codigo}`, { headers: this.obtenerHeaders() });
+    return this.http.get(`${this.Url}/${Codigo}`);
   }
 
   Editar(Datos: any): Observable<any> {
-    return this.http.put(`${this.Url}/editar/${Datos.CodigoFooter}`, Datos, { headers: this.obtenerHeaders() });
+    return this.http.put(`${this.Url}/editar/${Datos.CodigoFooter}`, Datos);
   }
 
   Eliminar(Codigo: number): Observable<any> {
-    return this.http.delete(`${this.Url}/eliminar/${Codigo}`, { headers: this.obtenerHeaders() });
+    return this.http.delete(`${this.Url}/eliminar/${Codigo}`);
   }
 
   CrearEditar(Datos: any): Observable<any> {
-    return this.http.post(`${this.Url}/creareditar`, Datos, { headers: this.obtenerHeaders() });
+    return this.http.post(`${this.Url}/creareditar`, Datos);
   }
   SubirImagen(formData: FormData): Observable<any> {
     return this.http.post(`${this.Url}/subir-imagen`, formData);

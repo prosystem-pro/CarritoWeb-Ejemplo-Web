@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { LoginServicio } from '../../../Servicios/LoginServicio';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { LoginPortadaServicio } from '../../../Servicios/LoginPortada';
 import { PermisoServicio } from '../../../Autorizacion/AutorizacionPermiso';
@@ -34,6 +34,7 @@ export class LoginComponent implements OnInit {
   constructor(
     private LoginServicio: LoginServicio,
     private router: Router,
+    private route: ActivatedRoute,
     private loginPortadaServicio: LoginPortadaServicio,
     public Permiso: PermisoServicio,
     private http: HttpClient,
@@ -199,9 +200,13 @@ toggleModoEdicion(): void {
         if (response?.tipo === 'Éxito') {
           this.alertaServicio.MostrarExito(response.message);
         }
-        if (response?.data?.Token) {
-          this.router.navigate(['/nosotros']);
-        }
+        const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+        const destination = returnUrl?.startsWith('/') &&
+          !returnUrl.startsWith('//') &&
+          returnUrl !== '/login'
+          ? returnUrl
+          : '/nosotros';
+        this.router.navigateByUrl(destination);
         this.isLoading = false;
       },
       error: (error) => {

@@ -11,6 +11,7 @@ import { SidebarRedSocialComponent } from './Componentes/sidebar-red-social/side
 import { CarritoEstadoService } from './Servicios/CarritoEstadoServicio';
 import { PermisoServicio } from './Autorizacion/AutorizacionPermiso';
 import { LoginServicio } from './Servicios/LoginServicio';
+import { AlertaServicio } from './Servicios/Alerta-Servicio';
 
 @Component({
   selector: 'app-root',
@@ -33,7 +34,8 @@ export class AppComponent implements OnInit {
     private ReporteTiempoPaginaServicio: ReporteTiempoPaginaServicio,
     private carritoEstadoService: CarritoEstadoService,
     public Permiso: PermisoServicio,
-    private loginServicio: LoginServicio
+    private loginServicio: LoginServicio,
+    private alertaServicio: AlertaServicio
   ) {
     this.carritoEstadoService.carritoAbierto$.subscribe(
       estado => this.carritoAbierto = estado
@@ -42,14 +44,14 @@ export class AppComponent implements OnInit {
 
   ngOnInit(): void {
     this.horaEntrada = Date.now();
+    const cookieAuthMigrationKey = 'cookieAuthMigrationV1';
+    if (localStorage.getItem(cookieAuthMigrationKey) !== '1') {
+      localStorage.removeItem('authToken');
+      localStorage.removeItem('token');
+      localStorage.setItem(cookieAuthMigrationKey, '1');
+    }
     this.reiniciarTemporizadorInactividad();
     this.ReportarVista();
-    const tokenValido = this.loginServicio.ValidarToken();
-    if (!tokenValido) {
-      localStorage.removeItem('authToken');
-      localStorage.removeItem('colorClasificacion');
-      localStorage.removeItem('colorClasificacionTexto');
-    }
 
 
     setTimeout(() => {
@@ -96,10 +98,8 @@ export class AppComponent implements OnInit {
   }
 
   reiniciarTemporizadorInactividad(): void {
-    const token = localStorage.getItem('authToken');
-
-    if (!token) {
-      // Usuario público, no iniciar temporizador
+    if (!this.loginServicio.ObtenerUsuario()) {
+      clearTimeout(this.temporizadorInactividad);
       return;
     }
 
@@ -119,7 +119,20 @@ export class AppComponent implements OnInit {
   // }
 
   cerrarSesion(): void {
-    localStorage.removeItem('authToken');
+    this.loginServicio.Logout().subscribe({
+      next: () => this.finalizarCierreSesion(),
+      error: (error) => {
+        if (error.status !== 401) {
+          this.alertaServicio.MostrarError({
+            error: { message: 'No se pudo cerrar la sesión en el servidor.' }
+          });
+        }
+        this.finalizarCierreSesion();
+      }
+    });
+  }
+
+  private finalizarCierreSesion(): void {
     this.loginServicio.EliminarUsuario();
     localStorage.removeItem('colorClasificacion');
     localStorage.removeItem('colorClasificacionTexto');

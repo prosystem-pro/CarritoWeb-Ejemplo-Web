@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Entorno } from '../Entornos/Entorno';
 
@@ -14,14 +14,14 @@ export class LoginServicio {
   Login(NombreUsuario: string, Clave: string): Observable<any> {
     const Datos = { NombreUsuario, Clave };
     const url = `${this.Url}login`;
-    const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
 
     return new Observable(observer => {
-      this.http.post(url, Datos, { headers }).subscribe({
+      this.http.post<any>(url, Datos).subscribe({
         next: (Respuesta: any) => {
-          if (Respuesta) {
-            this.GuardarToken('authToken', Respuesta.data?.Token);
-              this.GuardarUsuario(Respuesta.data?.usuario);
+          if (Respuesta?.data?.usuario) {
+            this.GuardarUsuario(Respuesta.data.usuario);
+          } else {
+            this.EliminarUsuario();
           }
           observer.next(Respuesta);
           observer.complete();
@@ -31,37 +31,8 @@ export class LoginServicio {
     });
   }
 
-  ObtenerToken(): string | null {
-    return localStorage.getItem('authToken');
-  }
-
-  GuardarToken(variable: string, valor: string): void {
-    localStorage.setItem(variable, valor);
-  }
-
-  EliminarToken(): void {
-    localStorage.removeItem('authToken');
-  }
-
-  ValidarToken(): boolean {
-    const token = this.ObtenerToken();
-    if (!token) return false;
-
-    try {
-      const payload = JSON.parse(atob(token.split('.')[1]));
-      const expiracion = payload.exp * 1000;
-      const ahora = Date.now();
-
-      if (expiracion < ahora) {
-        this.EliminarToken();
-        return false;
-      }
-
-      return true;
-    } catch (error) {
-      this.EliminarToken();
-      return false;
-    }
+  Logout(): Observable<any> {
+    return this.http.post(`${this.Url}login/logout`, null);
   }
 
   GuardarUsuario(usuario: any): void {

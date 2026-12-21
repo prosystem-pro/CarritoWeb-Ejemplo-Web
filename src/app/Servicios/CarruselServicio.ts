@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Entorno } from '../Entornos/Entorno';
 import { Carrusel } from '../Modelos/Carrusel';
@@ -12,21 +12,13 @@ export class CarruselServicio {
 
   constructor(private http: HttpClient) { }
 
-  private obtenerHeaders(): HttpHeaders {
-    const token = localStorage.getItem('token');
-    return new HttpHeaders({
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${token}`
-    });
-  }
-
   Listado(): Observable<any> {
     return this.http.get(`${this.Url}/listado`);
   }
 
 
   Crear(Datos: Carrusel): Observable<any> {
-    return this.http.post(`${this.Url}/crear`, Datos, { headers: this.obtenerHeaders() });
+    return this.http.post(`${this.Url}/crear`, Datos);
   }
 
   // ObtenerPorCodigo(Codigo: number): Observable<Carrusel> {
@@ -36,14 +28,14 @@ export class CarruselServicio {
     return this.http.get(`${this.Url}/${Codigo}`);
   }
   Editar(Datos: Carrusel): Observable<any> {
-    return this.http.put(`${this.Url}/editar/${Datos.CodigoCarrusel}`, Datos, { headers: this.obtenerHeaders() });
+    return this.http.put(`${this.Url}/editar/${Datos.CodigoCarrusel}`, Datos);
   }
 
   Eliminar(Codigo: number): Observable<any> {
-    return this.http.delete(`${this.Url}/eliminar/${Codigo}`, { headers: this.obtenerHeaders() });
+    return this.http.delete(`${this.Url}/eliminar/${Codigo}`);
   }
 
   CrearEditar(Datos: Carrusel): Observable<any> {
-    return this.http.post(`${this.Url}/creareditar`, Datos, { headers: this.obtenerHeaders() });
+    return this.http.post(`${this.Url}/creareditar`, Datos);
   }
 }

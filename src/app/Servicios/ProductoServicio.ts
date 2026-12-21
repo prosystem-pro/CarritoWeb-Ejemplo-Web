@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Entorno } from '../Entornos/Entorno';
 import { Producto } from '../Modelos/Producto';
@@ -12,45 +12,37 @@ export class ProductoServicio {
 
   constructor(private http: HttpClient) { }
 
-  private obtenerHeaders(): HttpHeaders {
-    const token = localStorage.getItem('token');
-    return new HttpHeaders({
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${token}`
-    });
-  }
-
   Listado(): Observable<any> {
-    return this.http.get(`${this.Url}/listado`, { headers: this.obtenerHeaders() });
+    return this.http.get(`${this.Url}/listado`);
   }
 
   ListadoProductos(Codigo: number): Observable<any> {
-    return this.http.get(`${this.Url}/listado/${Codigo}`, { headers: this.obtenerHeaders() });
+    return this.http.get(`${this.Url}/listado/${Codigo}`);
   }
 
   Crear(Datos: Producto): Observable<any> {
-    return this.http.post(`${this.Url}/crear`, Datos, { headers: this.obtenerHeaders() });
+    return this.http.post(`${this.Url}/crear`, Datos);
   }
 
   ObtenerPorCodigo(Codigo: number): Observable<Producto> {
-    return this.http.get<Producto>(`${this.Url}/${Codigo}`, { headers: this.obtenerHeaders() });
+    return this.http.get<Producto>(`${this.Url}/${Codigo}`);
   }
 
   Editar(Datos: Producto): Observable<any> {
-    return this.http.put(`${this.Url}/editar/${Datos.CodigoProducto}`, Datos, { headers: this.obtenerHeaders() });
+    return this.http.put(`${this.Url}/editar/${Datos.CodigoProducto}`, Datos);
   }
 
   Eliminar(Codigo: number): Observable<any> {
-    return this.http.delete(`${this.Url}/eliminar/${Codigo}`, { headers: this.obtenerHeaders() });
+    return this.http.delete(`${this.Url}/eliminar/${Codigo}`);
   }
 
   CrearEditar(Datos: Producto): Observable<any> {
-    return this.http.post(`${this.Url}/creareditar`, Datos, { headers: this.obtenerHeaders() });
+    return this.http.post(`${this.Url}/creareditar`, Datos);
   }
 
   // Nuevo método para buscar productos
   BuscarProductos(tipoBusqueda: number, valorBusqueda: string): Observable<any> {
-    return this.http.get(`${this.Url}/buscar/${tipoBusqueda}/${valorBusqueda}`, { headers: this.obtenerHeaders() });
+    return this.http.get(`${this.Url}/buscar/${tipoBusqueda}/${valorBusqueda}`);
   }
   SubirImagen(formData: FormData): Observable<any> {
     return this.http.post(`${this.Url}/subir-imagen`, formData);

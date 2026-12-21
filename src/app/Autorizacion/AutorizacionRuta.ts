@@ -13,18 +13,12 @@ canActivate(
   next: ActivatedRouteSnapshot,
   state: RouterStateSnapshot
 ): boolean {
-  const tokenValido = this.LoginServicio.ValidarToken();
-
-  if (tokenValido) {
+  if (this.LoginServicio.ObtenerUsuario()) {
     return true;
-  } else {
-    console.warn('❌ Token inválido, eliminando token y redirigiendo al login');
-    this.LoginServicio.EliminarToken();
-    setTimeout(() => {
-      this.router.navigate(['/login']);
-    }, 0);
-    return false;
   }
+
+  this.router.navigate(['/login'], { queryParams: { returnUrl: state.url } });
+  return false;
 }
 
 }
@@ -36,13 +30,12 @@ export class SuperAdminGuard implements CanActivate {
   constructor(private loginServicio: LoginServicio, private router: Router) {}
 
   canActivate(): boolean {
-    const tokenValido = this.loginServicio.ValidarToken();
     const usuario = this.loginServicio.ObtenerUsuario();
-    if (tokenValido && usuario?.SuperAdmin === 1) {
+    if (usuario?.SuperAdmin === 1) {
       return true;
     }
 
-    this.router.navigate([tokenValido ? '/nosotros' : '/login']);
+    this.router.navigate([usuario ? '/nosotros' : '/login']);
     return false;
   }
 }

@@ -8,11 +8,6 @@ export class PermisoServicio {
   constructor(private loginServicio: LoginServicio) { }
 
   TienePermiso(recurso?: string, permiso?: string): boolean {
-    if (!this.loginServicio.ValidarToken()) {
-      this.LimpiarDatos();
-      return false;
-    }
-
     const usuario = this.loginServicio.ObtenerUsuario();
 
     if (!usuario) {
@@ -55,11 +50,5 @@ export class PermisoServicio {
     );
 
     return !!permisoEncontrado;
-  }
-
-  LimpiarDatos(): void {
-    localStorage.removeItem('authToken');
-    localStorage.removeItem('colorClasificacion');
-    localStorage.removeItem('colorClasificacionTexto');
   }
 }

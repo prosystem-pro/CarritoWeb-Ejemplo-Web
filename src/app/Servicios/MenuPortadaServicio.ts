@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Entorno } from '../Entornos/Entorno';
 import { MenuPortada } from '../Modelos/MenuPortada';
@@ -12,36 +12,28 @@ export class MenuPortadaServicio {
 
   constructor(private http: HttpClient) { }
 
-  private obtenerHeaders(): HttpHeaders {
-    const token = localStorage.getItem('token');
-    return new HttpHeaders({
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${token}`
-    });
-  }
-
   Listado(): Observable<any> {
-    return this.http.get(`${this.Url}/listado`, { headers: this.obtenerHeaders() });
+    return this.http.get(`${this.Url}/listado`);
   }
 
   Crear(Datos: MenuPortada): Observable<any> {
-    return this.http.post(`${this.Url}/crear`, Datos, { headers: this.obtenerHeaders() });
+    return this.http.post(`${this.Url}/crear`, Datos);
   }
 
   ObtenerPorCodigo(Codigo: number): Observable<MenuPortada> {
-    return this.http.get<MenuPortada>(`${this.Url}/${Codigo}`, { headers: this.obtenerHeaders() });
+    return this.http.get<MenuPortada>(`${this.Url}/${Codigo}`);
   }
 
   Editar(Datos: MenuPortada): Observable<any> {
-    return this.http.put(`${this.Url}/editar/${Datos.CodigoMenuPortada}`, Datos, { headers: this.obtenerHeaders() });
+    return this.http.put(`${this.Url}/editar/${Datos.CodigoMenuPortada}`, Datos);
   }
 
   Eliminar(Codigo: number): Observable<any> {
-    return this.http.delete(`${this.Url}/eliminar/${Codigo}`, { headers: this.obtenerHeaders() });
+    return this.http.delete(`${this.Url}/eliminar/${Codigo}`);
   }
 
   CrearEditar(Datos: MenuPortada): Observable<any> {
-    return this.http.post(`${this.Url}/creareditar`, Datos, { headers: this.obtenerHeaders() });
+    return this.http.post(`${this.Url}/creareditar`, Datos);
   }
   
   SubirImagen(formData: FormData): Observable<any> {

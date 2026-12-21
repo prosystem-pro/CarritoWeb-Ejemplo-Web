@@ -9,9 +9,13 @@ export class LoginGuard implements CanActivate {
   constructor(private router: Router) {}
 
   canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): boolean {
-    const hasQueryParams = Object.keys(route.queryParams).length > 0;
+    const returnUrl = route.queryParamMap.get('returnUrl');
+    const hasUnexpectedQueryParams = Object.keys(route.queryParams)
+      .some((key) => key !== 'returnUrl');
+    const hasUnsafeReturnUrl = returnUrl !== null &&
+      (!returnUrl.startsWith('/') || returnUrl.startsWith('//'));
 
-    if (hasQueryParams) {
+    if (hasUnexpectedQueryParams || hasUnsafeReturnUrl) {
       this.router.navigate(['/login']); // limpia la URL
       return false; // cancela navegación actual
     }
