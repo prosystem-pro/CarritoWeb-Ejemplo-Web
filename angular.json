@@ -66,11 +66,7 @@
         },
         "serve": {
           "builder": "@angular-devkit/build-angular:dev-server",
-          "options": {
-            "ssl": true,
-            "sslCert": ".dev-certs/localhost.pem",
-            "sslKey": ".dev-certs/localhost.key"
-          },
+          "options": {},
           "configurations": {
             "production": {
               "buildTarget": "CarritoWeb-Web:build:production"
